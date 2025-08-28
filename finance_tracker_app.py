@@ -299,25 +299,33 @@ elif page == "Transactions":
                 r = row.iloc[0]
                 with st.form("edit_form"):
                     ttype_e = st.selectbox("ประเภท", ["expense","income"], index=0 if r['ttype']=='expense' else 1)
-                    amount_e = st.number_input("จำนวนเงิน (฿)", value=float(r['amount']), min_value=0, step=1)
+                    amount_e = st.number_input(
+                        "จำนวนเงิน (฿)",
+                        value=float(r['amount']),
+                        min_value=0.0,
+                        step=1.0,
+                        format="%.2f"
+                    )
                     categories = CATEGORY_MAP[ttype_e]
                     category_e = st.selectbox("หมวด", categories,
-                        index=categories.index(r['category']) if r['category'] in categories else 0,key=f"cat_{edit_id}")
+                        index=categories.index(r['category']) if r['category'] in categories else 0, key=f"cat_{edit_id}")
                     note_e = st.text_input("บันทึก", value=r['note'] if r['note'] else '')
                     tdate_e = st.date_input("วันที่", value=pd.to_datetime(r['tdate']))
-                    c1, c2 = st.columns(2)
-                    with c1:
-                        ok = st.form_submit_button("💾 บันทึก")
-                    with c2:
-                        delete = st.form_submit_button("🗑️ ลบ")
-                if ok:
-                    update_transaction(int(edit_id), ttype_e, float(amount_e), category_e, note_e, tdate_e)
-                    st.success("แก้ไขเรียบร้อย")
-                    transactions = read_transactions()
-                if delete:
-                    delete_transaction(int(edit_id))
-                    st.warning("ลบรายการแล้ว")
-                    transactions = read_transactions()
+
+                    # ใช้ปุ่ม submit เดียว + radio เลือกการทำงาน
+                    action = st.radio("เลือกการทำงาน", ["บันทึก", "ลบ"], horizontal=True)
+                    submitted = st.form_submit_button("ยืนยัน")
+
+                if submitted:
+                    if action == "บันทึก":
+                        update_transaction(int(edit_id), ttype_e, float(amount_e), category_e, note_e, tdate_e)
+                        st.success("แก้ไขเรียบร้อย")
+                    elif action == "ลบ":
+                        delete_transaction(int(edit_id))
+                        st.warning("ลบรายการแล้ว")
+
+
+  
 
 # ---------------------------
 # Summary
