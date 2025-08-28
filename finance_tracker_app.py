@@ -419,7 +419,17 @@ elif page == "Export":
     if df.empty:
         st.info("ไม่มีข้อมูลให้ Export")
     else:
+        # 🔹 แปลงคอลัมน์วันที่ให้อยู่ในรูปแบบอ่านง่าย
+        df = df.copy()
+        df["tdate"] = pd.to_datetime(df["tdate"]).dt.strftime("%Y-%m-%d")
+        
         output = io.BytesIO()
         with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
             df.to_excel(writer, index=False, sheet_name='Transactions')
-        st.download_button("📥 ดาวน์โหลด Excel", output.getvalue(), "transactions.xlsx")
+        
+        st.download_button(
+            "📥 ดาวน์โหลด Excel", 
+            output.getvalue(), 
+            "transactions.xlsx"
+        )
+
